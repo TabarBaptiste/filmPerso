@@ -25,6 +25,11 @@ export const routes: Routes = [
     title: 'Ma liste · Bobine',
     loadComponent: () => import('./pages/watchlist/watchlist-page'),
   },
+  {
+    path: 'mentions-legales',
+    title: 'Mentions et confidentialité · Bobine',
+    loadComponent: () => import('./pages/legal/legal-page'),
+  },
   // Anciennes adresses de MovieLDV
   { path: 'list', redirectTo: 'films' },
   { path: 'avenir', redirectTo: '/films?liste=a-venir' },

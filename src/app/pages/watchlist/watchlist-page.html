@@ -1,7 +1,10 @@
 <div class="page">
   <header class="page__head">
     <h1 class="page__title">Ma liste</h1>
-    <p class="page__lead">Gardée dans ce navigateur, sans compte.</p>
+    <p class="page__lead">
+      Gardée dans ce navigateur, sans compte. Exportez-la pour la retrouver ailleurs. Le compteur de
+      l’en-tête indique les films à voir.
+    </p>
   </header>
 
   @if (store.count() === 0) {
@@ -73,6 +76,7 @@
                   · ★ {{ rating(item.rating) }}
                 }
               </span>
+              <span class="row__meta">Ajouté le {{ addedOn(item.addedAt) }}</span>
             </div>
             <div class="row__actions">
               <button
@@ -97,4 +101,16 @@
       </ul>
     }
   }
+
+  <div class="backup">
+    @if (store.count()) {
+      <button type="button" class="button button--small" (click)="exportList()">
+        Exporter ma liste
+      </button>
+    }
+    <button type="button" class="button button--small" (click)="file.click()">
+      Importer une liste
+    </button>
+    <input #file type="file" accept="application/json,.json" hidden (change)="importList(file)" />
+  </div>
 </div>

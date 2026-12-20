@@ -1,8 +1,9 @@
-import { NgOptimizedImage } from '@angular/common';
+import { Location, NgOptimizedImage, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  PLATFORM_ID,
   computed,
   effect,
   inject,
@@ -13,7 +14,8 @@ import {
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { DomSanitizer } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { movieIdFromParam, moviePath } from '../../core/slug';
 import {
   countryName,
   formatDate,
@@ -31,6 +33,7 @@ import { Icon } from '../../shared/icon';
 import { MovieRail } from '../../shared/movie-rail';
 import { Poster } from '../../shared/poster';
 import { StateMessage } from '../../shared/state-message';
+import { ToastService } from '../../shared/toast';
 import { WatchlistButton } from '../../shared/watchlist-button';
 
 /** Classification française : « 12 » → « Interdit aux moins de 12 ans ». */
@@ -60,14 +63,15 @@ export default class MoviePage {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
+  private readonly toasts = inject(ToastService);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** Paramètre de route `:id`. */
+  /** Paramètre de route `:id`, avec ou sans titre (« 550-fight-club »). */
   readonly id = input.required<string>();
 
-  private readonly movieId = computed(() => {
-    const n = Number(this.id());
-    return Number.isInteger(n) && n > 0 ? n : undefined;
-  });
+  private readonly movieId = computed(() => movieIdFromParam(this.id()));
   protected readonly resource = movieResource(this.movieId);
   protected readonly movie = computed(() =>
     this.resource.hasValue() ? this.resource.value() : null,
@@ -150,8 +154,13 @@ export default class MoviePage {
   constructor() {
     // Titre et balises de partage, aussi présents dans le HTML rendu côté serveur.
     effect(() => {
+      if (this.notFound()) this.title.setTitle('Film introuvable · Bobine');
       const m = this.movie();
       if (!m) return;
+      // Adresse lisible à partager, sans relancer la navigation.
+      if (this.browser && m.id === this.movieId()) {
+        this.location.replaceState(moviePath(m.id, m.title), '', this.location.getState());
+      }
       const description = m.overview || `Fiche du film ${m.title}`;
       this.title.setTitle(`${m.title}${m.year ? ` (${m.year})` : ''} · Bobine`);
       this.meta.updateTag({ name: 'description', content: description.slice(0, 160) });
@@ -164,6 +173,30 @@ export default class MoviePage {
         });
       }
     });
+  }
+
+  /** Revient à la liste d'origine, ou au catalogue si la fiche a été ouverte directement. */
+  protected back(): void {
+    const state = this.location.getState() as { navigationId?: number } | null;
+    if ((state?.navigationId ?? 1) > 1) this.location.back();
+    else void this.router.navigateByUrl('/films');
+  }
+
+  protected async share(title: string): Promise<void> {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        this.toasts.show('Lien copié.');
+      }
+    } catch (error) {
+      // Fermer la feuille de partage n'est pas une erreur.
+      if ((error as Error).name !== 'AbortError') {
+        this.toasts.show('Le partage a échoué. Copiez l’adresse depuis la barre du navigateur.');
+      }
+    }
   }
 
   protected openTrailer(): void {
