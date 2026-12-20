@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, Injectable, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
 import { Icon } from './icon';
 
 export interface Toast {
@@ -7,14 +9,31 @@ export interface Toast {
   action?: { label: string; run: () => void };
 }
 
-/** Messages courts en bas d'écran, annoncés aux lecteurs d'écran. */
+/** Messages courts sous l'en-tête, annoncés aux lecteurs d'écran. */
 @Injectable({ providedIn: 'root' })
 export class ToastService {
   private nextId = 1;
   private readonly timers = new Map<number, ReturnType<typeof setTimeout>>();
   readonly toasts = signal<Toast[]>([]);
+  private path: string | null = null;
 
-  show(message: string, action?: Toast['action'], durationMs = 6000): void {
+  constructor() {
+    // Un message ne suit pas l'utilisateur d'une page à l'autre (les filtres, eux, le gardent).
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (!(event instanceof NavigationEnd)) return;
+        const path = event.urlAfterRedirects.split(/[?#]/)[0];
+        if (this.path !== null && path !== this.path) {
+          this.toasts().forEach((t) => this.dismiss(t.id));
+        }
+        this.path = path;
+      });
+    this.path = inject(Router).url.split(/[?#]/)[0];
+  }
+
+  /** Les messages avec « Annuler » restent un peu plus longtemps. */
+  show(message: string, action?: Toast['action'], durationMs = action ? 6000 : 4000): void {
     const toast: Toast = { id: this.nextId++, message, action };
     // Un seul message à la fois : le plus récent remplace les autres.
     this.toasts().forEach((t) => this.dismiss(t.id));
@@ -67,7 +86,8 @@ export class ToastService {
   styles: `
     .toasts {
       position: fixed;
-      inset: auto 0 max(1rem, env(safe-area-inset-bottom)) 0;
+      /* En haut, pour ne jamais recouvrir les boutons d'action. */
+      inset: calc(var(--header-h) + 0.5rem) 0 auto 0;
       display: grid;
       justify-items: center;
       padding-inline: 1rem;
@@ -105,7 +125,7 @@ export class ToastService {
     }
     @keyframes rise {
       from {
-        transform: translateY(8px);
+        transform: translateY(-8px);
         opacity: 0;
       }
     }

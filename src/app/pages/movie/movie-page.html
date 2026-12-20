@@ -1,16 +1,19 @@
 @if (movie(); as m) {
   <article class="movie">
-    <header class="movie__hero">
-      @if (m.backdropPath) {
-        <img
-          class="movie__backdrop"
-          [ngSrc]="m.backdropPath"
-          [loaderParams]="{ kind: 'backdrop' }"
-          sizes="100vw"
-          priority
-          fill
-          alt=""
-        />
+    <header class="movie__hero" [class.movie__hero--plain]="!backdrop()">
+      @if (backdrop(); as src) {
+        <div class="movie__backdrop-area">
+          <img
+            class="movie__backdrop"
+            [ngSrc]="src"
+            [loaderParams]="{ kind: 'backdrop' }"
+            sizes="100vw"
+            priority
+            fill
+            alt=""
+            (error)="backdropFailed.set(true)"
+          />
+        </div>
       }
       <div class="movie__intro">
         <app-poster
@@ -62,8 +65,7 @@
         <div class="score">
           @if (rating(); as r) {
             <p class="score__value">
-              <span>{{ r }}</span
-              ><small>/10</small>
+              <span>{{ r }}</span><small>/10</small>
             </p>
             <p class="score__label">Note moyenne TMDB, {{ votes() }}</p>
           } @else {

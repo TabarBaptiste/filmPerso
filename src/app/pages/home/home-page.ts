@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatRating } from '../../core/format';
+import { excerpt, formatRating } from '../../core/format';
 import { GenreStore } from '../../core/genre.store';
 import { trendingResource } from '../../core/movies-api';
 import { Icon } from '../../shared/icon';
@@ -40,6 +40,11 @@ export default class HomePage {
       .filter(Boolean)
       .join(' · ');
   });
+
+  /** Résumé raccourci sur un mot entier, pour ne pas être coupé par la mise en page. */
+  protected readonly featuredOverview = computed(() =>
+    excerpt(this.featured()?.overview ?? '', 130),
+  );
 
   protected select(index: number): void {
     this.selectedIndex.set(index);

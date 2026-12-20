@@ -45,6 +45,10 @@
   scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
+/* Le contour reste à l'intérieur de la rangée, qui occupe toute la largeur. */
+.rail__track:focus-visible {
+  outline-offset: -2px;
+}
 .rail__track::-webkit-scrollbar {
   display: none;
 }

@@ -1,4 +1,12 @@
-import { formatDate, formatRating, formatRuntime, formatUsd, languageName, plural } from './format';
+import {
+  excerpt,
+  formatDate,
+  formatRating,
+  formatRuntime,
+  formatUsd,
+  languageName,
+  plural,
+} from './format';
 
 describe('format', () => {
   it('formate la note avec une virgule', () => {
@@ -23,6 +31,12 @@ describe('format', () => {
     expect(formatUsd(63_000_000)).toMatch(/^63\sM\s\$US$/);
     expect(formatUsd(100_853_753)).toMatch(/^101\sM\s\$US$/);
     expect(formatUsd(null)).toBeNull();
+  });
+
+  it('raccourcit un texte sur un mot entier', () => {
+    expect(excerpt('Un héros, seul contre tous.', 100)).toBe('Un héros, seul contre tous.');
+    expect(excerpt('Un héros, seul contre tous.', 12)).toBe('Un héros…');
+    expect(excerpt('Anticonstitutionnellement', 4)).toBe('Anti…');
   });
 
   it('nomme les langues et accorde le pluriel', () => {

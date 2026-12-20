@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
@@ -65,6 +66,15 @@ export default class MoviePage {
     const error = this.resource.error() as { status?: number } | undefined;
     return !this.movieId() || error?.status === 404;
   });
+
+  /** Remis à zéro à chaque changement de film. */
+  protected readonly backdropFailed = linkedSignal({
+    source: this.movieId,
+    computation: () => false,
+  });
+  protected readonly backdrop = computed(() =>
+    this.backdropFailed() ? null : (this.movie()?.backdropPath ?? null),
+  );
 
   protected readonly facts = computed(() => {
     const m = this.movie();

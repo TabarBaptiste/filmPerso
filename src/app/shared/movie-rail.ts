@@ -21,7 +21,12 @@ import { MovieCard } from './movie-card';
     <div class="rail__head">
       <h2 class="rail__title" [id]="headingId()">{{ heading() }}</h2>
       @if (link(); as l) {
-        <a class="rail__more" [routerLink]="l.commands" [queryParams]="l.queryParams ?? null">
+        <a
+          class="rail__more"
+          [routerLink]="l.commands"
+          [queryParams]="l.queryParams ?? null"
+          [attr.aria-label]="'Tout voir : ' + heading()"
+        >
           Tout voir <app-icon name="arrow-right" [size]="18" />
         </a>
       }

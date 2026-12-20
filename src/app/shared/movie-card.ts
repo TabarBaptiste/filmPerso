@@ -17,7 +17,7 @@ import { WatchlistButton } from './watchlist-button';
         [sizes]="sizes()"
         [priority]="priority()"
       />
-      <span class="card__title">{{ movie().title }}</span>
+      <span class="card__title" [attr.title]="movie().title">{{ movie().title }}</span>
       <span class="card__meta">
         {{ meta() }}
       </span>

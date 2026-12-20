@@ -10,7 +10,7 @@
   --surface-2: #202023;
   --ink: #f3f0ea;
   --ink-2: rgb(243 240 234 / 0.72);
-  --ink-3: rgb(243 240 234 / 0.5);
+  --ink-3: rgb(243 240 234 / 0.6);
   --line: rgb(243 240 234 / 0.1);
   --accent: #f0b54a;
   --accent-ink: #1c1405;
@@ -197,6 +197,12 @@ button {
   background: rgb(12 12 13 / 0.72);
   backdrop-filter: blur(6px);
 }
+@media (hover: none) {
+  .icon-button--overlay {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
 .icon-button--overlay:hover {
   background: rgb(12 12 13 / 0.9);
 }
@@ -258,6 +264,18 @@ button {
 .segmented a.is-active {
   color: var(--bg);
   background: var(--ink);
+}
+/* Sur mobile, les onglets remplissent chaque ligne. */
+@media (max-width: 560px) {
+  .segmented {
+    display: flex;
+    border-radius: var(--radius);
+  }
+  .segmented a {
+    flex: 1 1 auto;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+  }
 }
 .segmented__count {
   font-variant-numeric: tabular-nums;
