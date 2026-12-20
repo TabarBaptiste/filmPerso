@@ -1,24 +1,17 @@
+@if (overview()) {
+  <app-featured-hero [titleLevel]="2" />
+}
+
 <div class="page">
   <header class="page__head">
     <h1 class="page__title">Films</h1>
-    @if (!overview()) {
-      <p class="page__lead" aria-live="polite">
-        {{ heading() }}
-        @if (summary()) {
-          <span> · {{ summary() }}</span>
-        }
-      </p>
-    }
+    <p class="page__lead" aria-live="polite">
+      {{ heading() }}
+      @if (summary()) {
+        <span> · {{ summary() }}</span>
+      }
+    </p>
   </header>
-
-  @if (overview()) {
-    <div class="overview">
-      <app-list-rail list="now_playing" heading="À l’affiche en ce moment" />
-      <app-list-rail list="upcoming" heading="Bientôt en salle" show="date" />
-      <app-list-rail list="top_rated" heading="Les mieux notés" />
-    </div>
-    <h2 class="overview__all">Tous les films</h2>
-  }
 
   <div class="filters">
     <nav class="segmented" aria-label="Listes">

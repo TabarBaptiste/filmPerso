@@ -1,52 +1,16 @@
-import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { excerpt, formatRating } from '../../core/format';
 import { GenreStore } from '../../core/genre.store';
-import { trendingResource } from '../../core/movies-api';
-import { Icon } from '../../shared/icon';
+import { FeaturedHero } from '../../shared/featured-hero';
 import { ListRail } from '../../shared/list-rail';
-import { StateMessage } from '../../shared/state-message';
-import { WatchlistButton } from '../../shared/watchlist-button';
 
 @Component({
   selector: 'app-home-page',
-  imports: [NgOptimizedImage, RouterLink, Icon, ListRail, StateMessage, WatchlistButton],
+  imports: [RouterLink, FeaturedHero, ListRail],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
 })
 export default class HomePage {
   protected readonly genres = inject(GenreStore);
-  protected readonly trending = trendingResource();
-
-  /** Les cinq films les plus vus de la semaine qui ont une image de fond. */
-  protected readonly picks = computed(() =>
-    (this.trending.hasValue() ? this.trending.value().results : [])
-      .filter((m) => m.backdropPath)
-      .slice(0, 5),
-  );
-  protected readonly selectedIndex = signal(0);
-  protected readonly featured = computed(() => this.picks()[this.selectedIndex()] ?? null);
-
-  protected readonly featuredMeta = computed(() => {
-    const movie = this.featured();
-    if (!movie) return '';
-    return [
-      movie.year,
-      this.genres.names(movie.genreIds).join(', '),
-      movie.rating !== null ? `★ ${formatRating(movie.rating)}` : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-  });
-
-  /** Résumé raccourci sur un mot entier, pour ne pas être coupé par la mise en page. */
-  protected readonly featuredOverview = computed(() =>
-    excerpt(this.featured()?.overview ?? '', 130),
-  );
-
-  protected select(index: number): void {
-    this.selectedIndex.set(index);
-  }
 }

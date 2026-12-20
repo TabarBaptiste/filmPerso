@@ -40,15 +40,3 @@
   border-radius: var(--radius-sm);
   color: var(--ink-2);
 }
-.overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 3rem;
-  /* Les rangées gèrent elles-mêmes la marge latérale. */
-  margin-inline: calc(-1 * var(--gutter));
-  margin-bottom: 3.5rem;
-}
-.overview__all {
-  margin-bottom: 1.25rem;
-  font-size: var(--text-xl);
-}
