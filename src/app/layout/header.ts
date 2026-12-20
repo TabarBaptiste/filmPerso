@@ -16,7 +16,9 @@ import { Icon } from '../shared/icon';
         <a routerLink="/ma-liste" routerLinkActive="is-active" ariaCurrentWhenActive="page">
           Ma liste
           @if (watchlist.toWatchCount(); as n) {
-            <span class="count" [attr.aria-label]="n + ' à voir'">{{ n }}</span>
+            <span class="count" [title]="n + ' à voir'" [attr.aria-label]="n + ' à voir'">{{
+              n
+            }}</span>
           }
         </a>
       </nav>

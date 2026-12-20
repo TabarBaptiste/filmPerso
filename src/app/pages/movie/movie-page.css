@@ -4,9 +4,6 @@
   isolation: isolate;
 }
 /* Sans image de fond, la zone se réduit au lieu d'afficher un aplat noir. */
-.movie__hero--plain {
-  padding-top: 2rem;
-}
 .movie__hero--plain::after {
   content: none;
 }
@@ -28,6 +25,18 @@
   height: min(44rem, 100%);
   z-index: -2;
   background: var(--surface);
+}
+.movie__back {
+  position: absolute;
+  top: 1rem;
+  left: var(--gutter);
+  background: rgb(12 12 13 / 0.72);
+}
+.movie__back:hover {
+  background: rgb(12 12 13 / 0.9);
+}
+.movie__hero--plain {
+  padding-top: 4.5rem;
 }
 .movie__intro {
   display: grid;
@@ -241,6 +250,15 @@ a.provider:hover {
 }
 .movie__recos {
   margin-top: 4rem;
+}
+.movie__recos--empty {
+  padding-inline: var(--gutter);
+  color: var(--ink-2);
+}
+.movie__recos--empty h2 {
+  margin-bottom: 0.5rem;
+  font-size: var(--text-xl);
+  color: var(--ink);
 }
 .movie__loading {
   display: flex;

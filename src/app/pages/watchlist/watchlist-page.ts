@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { formatRating, plural } from '../../core/format';
+import { formatDate, formatRating, plural, todayInParis } from '../../core/format';
 import { WatchlistStore, type WatchlistItem } from '../../core/watchlist.store';
 import { Icon } from '../../shared/icon';
 import { Poster } from '../../shared/poster';
@@ -51,6 +51,35 @@ export default class WatchlistPage {
 
   protected readonly rating = formatRating;
   protected readonly plural = plural;
+  protected readonly addedOn = (iso: string) => formatDate(iso.slice(0, 10));
+
+  protected exportList(): void {
+    const url = URL.createObjectURL(new Blob([this.store.export()], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `bobine-ma-liste-${todayInParis()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  protected async importList(field: HTMLInputElement): Promise<void> {
+    const file = field.files?.[0];
+    if (!file) return;
+    const added = this.store.import(await file.text());
+    // Permet de choisir à nouveau le même fichier.
+    field.value = '';
+    if (added === null) {
+      this.toasts.show(
+        'Ce fichier n’est pas une liste Bobine. Choisissez un export au format JSON.',
+      );
+    } else {
+      this.toasts.show(
+        added
+          ? `${plural(added, 'film')} ajouté${added > 1 ? 's' : ''}.`
+          : 'Aucun nouveau film dans ce fichier.',
+      );
+    }
+  }
 
   protected setSort(value: string): void {
     void this.router.navigate([], {

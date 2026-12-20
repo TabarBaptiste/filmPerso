@@ -51,4 +51,18 @@ describe('WatchlistStore', () => {
     localStorage.setItem(WATCHLIST_STORAGE_KEY, '{pas du json');
     expect(create().count()).toBe(0);
   });
+
+  it('réimporte une sauvegarde sans doublon et refuse un fichier étranger', () => {
+    const store = TestBed.inject(WatchlistStore);
+    const movie = { id: 1, title: 'Alien', posterPath: null, year: 1979, rating: 8.2 };
+    store.add(movie);
+    const backup = store.export();
+
+    expect(store.import(backup)).toBe(0);
+    store.remove(1);
+    expect(store.import(backup)).toBe(1);
+    expect(store.has(1)).toBe(true);
+    expect(store.import('pas du JSON')).toBeNull();
+    expect(store.import('[{"nom":"x"}]')).toBeNull();
+  });
 });

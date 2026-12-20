@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-footer',
+  imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="footer">
@@ -12,6 +14,7 @@ import { ChangeDetectionStrategy, Component, VERSION } from '@angular/core';
         <a href="https://www.justwatch.com" rel="noopener" target="_blank">JustWatch</a>.
       </p>
       <p>
+        <a routerLink="/mentions-legales">Mentions et confidentialité</a> ·
         <a href="https://github.com/TabarBaptiste/filmPerso" rel="noopener" target="_blank"
           >Code source</a
         >

@@ -92,6 +92,46 @@ export class WatchlistStore {
     this.update((items) => items.map((i) => (i.id === id ? { ...i, seen } : i)));
   }
 
+  /** Sauvegarde à conserver ou à transférer sur un autre appareil. */
+  export(): string {
+    return JSON.stringify(this.state(), null, 2);
+  }
+
+  /**
+   * Ajoute les films d'une sauvegarde sans toucher à ceux déjà présents.
+   * Renvoie le nombre de films ajoutés, ou null si le fichier n'en est pas une.
+   */
+  import(json: string): number | null {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(json);
+    } catch {
+      return null;
+    }
+    if (!Array.isArray(parsed)) return null;
+    const valid = parsed.filter(isWatchlistItem);
+    if (parsed.length && !valid.length) return null;
+
+    const known = new Set(this.ids());
+    const added: WatchlistItem[] = [];
+    for (const item of valid) {
+      if (known.has(item.id)) continue;
+      known.add(item.id);
+      // Seuls les champs attendus, avec le bon type, sont repris.
+      added.push({
+        id: item.id,
+        title: item.title,
+        posterPath: typeof item.posterPath === 'string' ? item.posterPath : null,
+        year: typeof item.year === 'number' ? item.year : null,
+        rating: typeof item.rating === 'number' ? item.rating : null,
+        addedAt: typeof item.addedAt === 'string' ? item.addedAt : new Date().toISOString(),
+        seen: item.seen === true,
+      });
+    }
+    if (added.length) this.update((items) => [...items, ...added]);
+    return added.length;
+  }
+
   private update(fn: (items: WatchlistItem[]) => WatchlistItem[]): void {
     this.state.update(fn);
     if (this.browser) {

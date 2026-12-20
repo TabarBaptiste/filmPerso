@@ -61,8 +61,14 @@ export class WatchlistButton {
         run: () => removed && this.store.restore(removed.item, removed.index),
       });
     } else {
+      const first = this.store.count() === 0;
       this.store.add(movie);
-      this.toasts.show(`« ${movie.title} » a été ajouté à votre liste.`);
+      this.toasts.show(
+        `« ${movie.title} » a été ajouté à votre liste.` +
+          (first ? ' Elle reste enregistrée dans ce navigateur uniquement.' : ''),
+        undefined,
+        first ? 7000 : undefined,
+      );
     }
   }
 }
