@@ -20,22 +20,22 @@ Ce dépôt contenait auparavant **MovieLDV**, un projet Angular 15 réalisé en 
 
 ## Démarrer
 
-Prérequis : Node 22 ou plus récent et un jeton TMDB (gratuit, sur [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)).
+Prérequis : Node 22 ou plus récent, pnpm 10 (`corepack enable`) et un jeton TMDB (gratuit, sur [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)).
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env   # puis renseigner TMDB_ACCESS_TOKEN
-npm start              # http://localhost:4200
+pnpm start             # http://localhost:4200
 ```
 
-| Commande            | Rôle                                          |
-| ------------------- | --------------------------------------------- |
-| `npm start`         | Serveur de développement avec SSR et API      |
-| `npm test`          | Tests unitaires (Vitest)                      |
-| `npm run lint`      | ESLint                                        |
-| `npm run build`     | Build de production dans `dist/bobine`        |
-| `npm run start:ssr` | Lance le build de production sur le port 4000 |
-| `npm run check`     | Lint, tests et build à la suite               |
+| Commande         | Rôle                                          |
+| ---------------- | --------------------------------------------- |
+| `pnpm start`     | Serveur de développement avec SSR et API      |
+| `pnpm test`      | Tests unitaires (Vitest)                      |
+| `pnpm lint`      | ESLint                                        |
+| `pnpm build`     | Build de production dans `dist/bobine`        |
+| `pnpm start:ssr` | Lance le build de production sur le port 4000 |
+| `pnpm check`     | Lint, tests et build à la suite               |
 
 ## Variables d'environnement
 

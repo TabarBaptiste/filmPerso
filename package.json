@@ -11,10 +11,10 @@
     "test:watch": "ng test",
     "start:ssr": "node dist/bobine/server/server.mjs",
     "format": "prettier --write \"src/**/*.{ts,html,css}\"",
-    "check": "npm run lint && npm run test && npm run build"
+    "check": "pnpm lint && pnpm test && pnpm build"
   },
   "private": true,
-  "packageManager": "npm@10.9.9",
+  "packageManager": "pnpm@10.34.10",
   "dependencies": {
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
@@ -44,5 +44,13 @@
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"
   },
-  "description": "Bobine : catalogue de films en Angular 22 avec rendu serveur et API proxy TMDB."
+  "description": "Bobine : catalogue de films en Angular 22 avec rendu serveur et API proxy TMDB.",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "esbuild",
+      "lmdb",
+      "msgpackr-extract"
+    ]
+  }
 }

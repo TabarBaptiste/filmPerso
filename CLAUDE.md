@@ -2,7 +2,8 @@
 
 - Langue : l'interface, les commentaires de code, les messages de commit et la documentation sont en français. Vouvoiement dans l'interface.
 - Commits : messages en français au format Conventional Commits (`feat:`, `fix:`, `chore:`…). Ne jamais ajouter de ligne `Co-Authored-By` ni de mention d'un assistant ou d'un outil d'IA.
-- Avant de proposer un commit : `npm run check` (lint, tests, build) doit passer.
+- Gestionnaire de paquets : pnpm uniquement (pas de `package-lock.json`).
+- Avant de proposer un commit : `pnpm check` (lint, tests, build) doit passer.
 
 ## Architecture
 
