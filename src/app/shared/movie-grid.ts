@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { MovieSummary } from '../core/models';
-import { MovieCard } from './movie-card';
+import { MovieCard, type CardDetail } from './movie-card';
 
 @Component({
   selector: 'app-movie-grid',
@@ -33,6 +33,6 @@ import { MovieCard } from './movie-card';
 export class MovieGrid {
   readonly movies = input<MovieSummary[]>([]);
   readonly loading = input(false);
-  readonly show = input<'year' | 'date'>('year');
+  readonly show = input<CardDetail>('year');
   protected readonly placeholders = Array.from({ length: 12 }, (_, i) => i);
 }

@@ -31,7 +31,15 @@
 .hero__content {
   max-width: 40rem;
 }
+.hero__pitch {
+  margin-bottom: 2rem;
+  max-width: 28rem;
+  font-size: var(--text-lg);
+  text-wrap: balance;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.85);
+}
 .hero__kicker {
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.85);
   margin-bottom: 0.75rem;
   color: var(--ink-2);
 }

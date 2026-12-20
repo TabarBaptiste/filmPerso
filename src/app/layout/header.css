@@ -79,16 +79,25 @@
 }
 .search-link {
   display: none;
+  align-items: center;
+  gap: 0.35rem;
   margin-left: auto;
+  min-height: 2.75rem;
+  color: var(--ink-2);
+  text-decoration: none;
 }
 @media (max-width: 640px) {
   .header {
-    gap: 1.25rem;
+    gap: 1rem;
+  }
+  .nav {
+    gap: 1rem;
   }
   .search {
     display: none;
   }
   .search-link {
     display: inline-flex;
+    font-size: var(--text-sm);
   }
 }

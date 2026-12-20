@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { LIST_SLUGS } from '../core/catalogue-params';
 import type { MovieList } from '../core/models';
 import { moviesResource } from '../core/movies-api';
+import { stillToCome } from '../core/upcoming';
+import type { CardDetail } from './movie-card';
 import { MovieRail } from './movie-rail';
 
 /** Rangée qui charge elle-même une liste du catalogue. */
@@ -24,11 +26,11 @@ import { MovieRail } from './movie-rail';
 export class ListRail {
   readonly list = input.required<MovieList>();
   readonly heading = input.required<string>();
-  readonly show = input<'year' | 'date'>('year');
+  readonly show = input<CardDetail>('year');
 
   protected readonly resource = moviesResource(() => ({ list: this.list(), page: 1 }));
   protected readonly movies = computed(() =>
-    this.resource.hasValue() ? this.resource.value().results : [],
+    this.resource.hasValue() ? stillToCome(this.list(), this.resource.value().results) : [],
   );
   protected readonly link = computed(
     (): { commands: string[]; queryParams: Record<string, string> } => ({

@@ -151,9 +151,28 @@ dd {
   padding: 0;
   list-style: none;
 }
+.provider {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+a.provider:hover {
+  border-color: var(--ink-3);
+}
 .providers img {
   display: block;
-  border-radius: 8px;
+  border-radius: 6px;
+}
+.providers__note {
+  margin-top: 0.75rem;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
 }
 .providers__link,
 .links a {

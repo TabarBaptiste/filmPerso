@@ -1,4 +1,5 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import { addDays, todayInParis } from '../app/core/format';
 import type { Genre } from '../app/core/models';
 import { toMovieDetail, toMovieSummary, toPage } from './mappers';
 import {
@@ -9,8 +10,10 @@ import {
   parseSearchText,
   toDiscoverParams,
 } from './params';
+import { RERELEASE_AFTER_DAYS } from './releases';
 import { TmdbClient, TmdbError } from './tmdb-client';
 import type { TmdbMovie, TmdbMovieDetail, TmdbPage } from './tmdb-types';
+import { upcomingMovies } from './upcoming';
 
 const HOUR = 3_600_000;
 
@@ -53,11 +56,24 @@ export function createApiRouter(tmdb: TmdbClient, region = 'FR'): Router {
     '/movies',
     route(async (req, res) => {
       const query = parseMovieQuery(req.query);
+      if (query.list === 'upcoming') {
+        cacheFor(res, 1800).json(await upcomingMovies(tmdb, query, region));
+        return;
+      }
       const data = await tmdb.get<TmdbPage<TmdbMovie>>(
         '/discover/movie',
         toDiscoverParams(query, region),
       );
-      cacheFor(res, 1800).json(toPage(data, toMovieSummary));
+      const page = toPage(data, toMovieSummary);
+      if (query.list === 'now_playing') {
+        // La date renvoyée est la première sortie française : ancienne, c'est une ressortie.
+        const limit = addDays(todayInParis(), -RERELEASE_AFTER_DAYS);
+        page.results = page.results.map((m) => ({
+          ...m,
+          reRelease: !!m.releaseDate && m.releaseDate < limit,
+        }));
+      }
+      cacheFor(res, 1800).json(page);
     }),
   );
 

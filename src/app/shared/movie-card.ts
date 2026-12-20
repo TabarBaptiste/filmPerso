@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatDate, formatRating } from '../core/format';
+import { formatCount, formatDate, formatRating } from '../core/format';
 import type { MovieSummary } from '../core/models';
 import { Poster } from './poster';
 import { WatchlistButton } from './watchlist-button';
+
+export type CardDetail = 'year' | 'date' | 'votes';
 
 @Component({
   selector: 'app-movie-card',
@@ -83,15 +85,17 @@ import { WatchlistButton } from './watchlist-button';
 })
 export class MovieCard {
   readonly movie = input.required<MovieSummary>();
-  /** « date » affiche le jour de sortie (utile pour les films à venir). */
-  readonly show = input<'year' | 'date'>('year');
+  /** « date » : jour de sortie (films à venir). « votes » : nombre de votes (classement). */
+  readonly show = input<CardDetail>('year');
   readonly sizes = input('(min-width: 1200px) 200px, (min-width: 700px) 22vw, 42vw');
   readonly priority = input(false);
 
   protected readonly meta = computed(() => {
     const m = this.movie();
     const when = this.show() === 'date' ? formatDate(m.releaseDate, 'long') : m.year;
-    const parts = [when, m.rating !== null ? `★ ${formatRating(m.rating)}` : null].filter(Boolean);
+    const votes = this.show() === 'votes' ? ` (${formatCount(m.voteCount)} votes)` : '';
+    const rating = m.rating !== null ? `★ ${formatRating(m.rating)}${votes}` : null;
+    const parts = [m.reRelease ? 'Ressortie' : null, when, rating].filter(Boolean);
     return parts.join(' · ') || 'Date inconnue';
   });
 }

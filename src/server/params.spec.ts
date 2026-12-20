@@ -79,6 +79,6 @@ describe('toDiscoverParams', () => {
       'FR',
       now,
     );
-    expect(params['vote_count.gte']).toBe(1000);
+    expect(params['vote_count.gte']).toBe(3000);
   });
 });
