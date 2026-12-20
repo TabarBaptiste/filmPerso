@@ -1,0 +1,70 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.row__text {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.row__title {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.row__title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.row__meta {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+.row__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 34rem;
+  padding: 2rem 0;
+  color: var(--ink-2);
+}
+.empty p app-icon {
+  vertical-align: -0.2em;
+}
+.empty__title {
+  font-size: var(--text-xl);
+  font-weight: 650;
+  color: var(--ink);
+}
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: 3.5rem 1fr;
+  }
+  .row__actions {
+    grid-column: 2;
+  }
+}
