@@ -27,24 +27,40 @@ import { StateMessage } from '../../shared/state-message';
         <h1 class="page__title">Recherche</h1>
       </header>
 
-      <form class="search-box" role="search" (submit)="$event.preventDefault()">
-        <label class="visually-hidden" for="search-input">Titre du film</label>
-        <app-icon name="search" [size]="22" />
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Titre du film, par exemple Dune"
-          autocomplete="off"
-          enterkeyhint="search"
-          [value]="text()"
-          (input)="onInput($any($event.target).value)"
-        />
+      <form class="search" role="search" (submit)="$event.preventDefault()">
+        <label for="search-input">Titre du film (acteurs et réalisateurs non inclus)</label>
+        <div class="search-box">
+          <app-icon name="search" [size]="22" />
+          <input
+            #field
+            id="search-input"
+            type="search"
+            placeholder="Par exemple Dune"
+            autocomplete="off"
+            enterkeyhint="search"
+            [value]="text()"
+            (input)="onInput(field.value)"
+          />
+          @if (text()) {
+            <button
+              type="button"
+              class="icon-button"
+              aria-label="Effacer la recherche"
+              (click)="onInput(''); field.focus()"
+            >
+              <app-icon name="close" [size]="18" />
+            </button>
+          }
+        </div>
       </form>
 
-      @if (!query()) {
+      @if (text().trim().length < 2) {
         <p class="hint">
           Tapez au moins deux lettres. Les titres français et originaux sont reconnus.
         </p>
+      } @else if (pending()) {
+        <p class="hint" role="status">Recherche en cours…</p>
+        <app-movie-grid [loading]="true" />
       } @else if (resource.error()) {
         <app-state-message
           title="La recherche n’a pas abouti."
@@ -63,10 +79,7 @@ import { StateMessage } from '../../shared/state-message';
             {{ count() }} pour « {{ query() }} »
           }
         </p>
-        <app-movie-grid
-          [movies]="result()?.results ?? []"
-          [loading]="resource.isLoading() && !result()"
-        />
+        <app-movie-grid [movies]="result()?.results ?? []" />
         @if (result(); as r) {
           <app-pagination [page]="r.page" [totalPages]="r.totalPages" />
         }
@@ -74,12 +87,24 @@ import { StateMessage } from '../../shared/state-message';
     </div>
   `,
   styles: `
+    .search {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      max-width: 44rem;
+    }
+    .search label {
+      font-size: var(--text-sm);
+      color: var(--ink-2);
+    }
+    .search-box input::-webkit-search-cancel-button {
+      display: none;
+    }
     .search-box {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      max-width: 44rem;
-      padding: 0 1.25rem;
+      padding: 0 0.75rem 0 1.25rem;
       height: 3.75rem;
       border-radius: var(--radius);
       background: var(--surface);
@@ -126,9 +151,24 @@ export default class SearchPage {
   );
   protected readonly count = computed(() => plural(this.result()?.totalResults ?? 0, 'film'));
 
+  /** La saisie a changé, ou la réponse n'est pas encore là. */
+  protected readonly pending = computed(
+    () => this.text().trim() !== this.query() || this.resource.isLoading(),
+  );
+
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    // Une page au-delà de la dernière est ramenée à la dernière.
+    effect(() => {
+      const total = this.result()?.totalPages;
+      if (!total || this.pageNumber() <= total) return;
+      void this.router.navigate([], {
+        queryParams: { page: total > 1 ? total : null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
     effect((onCleanup) => {
       // Attend une courte pause dans la frappe avant de mettre l'URL à jour.
       const value = this.text().trim();
