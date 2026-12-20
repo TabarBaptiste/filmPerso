@@ -4,14 +4,13 @@ import { RouterLink } from '@angular/router';
 import { excerpt, formatRating } from '../core/format';
 import { GenreStore } from '../core/genre.store';
 import { trendingResource } from '../core/movies-api';
-import { Icon } from './icon';
 import { StateMessage } from './state-message';
 import { WatchlistButton } from './watchlist-button';
 
 /** Grand visuel des films les plus populaires de la semaine. */
 @Component({
   selector: 'app-featured-hero',
-  imports: [NgOptimizedImage, RouterLink, Icon, StateMessage, WatchlistButton],
+  imports: [NgOptimizedImage, RouterLink, StateMessage, WatchlistButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './featured-hero.html',
   styleUrl: './featured-hero.css',
