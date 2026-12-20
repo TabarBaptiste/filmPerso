@@ -26,6 +26,7 @@ import { MOVIE_LISTS, type MovieList, type MovieQuery } from '../../core/models'
 import { moviesResource } from '../../core/movies-api';
 import { stillToCome } from '../../core/upcoming';
 import type { CardDetail } from '../../shared/movie-card';
+import { ListRail } from '../../shared/list-rail';
 import { MovieGrid } from '../../shared/movie-grid';
 import { Pagination } from '../../shared/pagination';
 import { StateMessage } from '../../shared/state-message';
@@ -36,7 +37,7 @@ import { StateMessage } from '../../shared/state-message';
  */
 @Component({
   selector: 'app-catalogue-page',
-  imports: [RouterLink, MovieGrid, Pagination, StateMessage],
+  imports: [RouterLink, ListRail, MovieGrid, Pagination, StateMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalogue-page.html',
   styleUrl: './catalogue-page.css',
@@ -66,6 +67,10 @@ export default class CataloguePage {
       annee: this.annee(),
       page: this.page(),
     }),
+  );
+  /** Sans aucun choix dans l'adresse, les rangées d'affiches passent avant les filtres. */
+  protected readonly overview = computed(
+    () => !this.liste() && !this.genre() && !this.annee() && !this.page(),
   );
   protected readonly yearEnabled = computed(() => LISTS_WITH_YEAR.includes(this.query().list));
   /** Erreur de saisie, effacée dès que la requête change. */
