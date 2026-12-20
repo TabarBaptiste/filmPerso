@@ -51,7 +51,7 @@
           <div class="movie__actions">
             @if (m.trailer) {
               <button type="button" class="button button--primary" (click)="openTrailer()">
-                <app-icon name="play" [size]="18" /> Bande-annonce
+                <app-icon name="play" [size]="18" /> {{ trailerLabel() }}
               </button>
             }
             <app-watchlist-button [movie]="m" />
@@ -69,7 +69,13 @@
             </p>
             <p class="score__label">Note moyenne TMDB, {{ votes() }}</p>
           } @else {
-            <p class="score__label">Pas encore assez de votes pour une note.</p>
+            <p class="score__label">
+              {{
+                unreleased()
+                  ? 'Pas de note avant la sortie.'
+                  : 'Pas encore assez de votes pour une note.'
+              }}
+            </p>
           }
         </div>
         <div class="synopsis">
@@ -95,45 +101,44 @@
       </section>
 
       <aside class="movie__side" aria-label="Informations">
-        @if (hasProviders()) {
-          <section class="providers">
-            <h2>Où le regarder</h2>
-            @for (
-              group of [
-                { label: 'Abonnement', items: m.providers.flatrate },
-                { label: 'Location', items: m.providers.rent },
-                { label: 'Achat', items: m.providers.buy },
-              ];
-              track group.label
-            ) {
-              @if (group.items.length) {
-                <h3>{{ group.label }}</h3>
-                <ul>
-                  @for (p of group.items; track p.id) {
-                    <li [title]="p.name">
+        <section class="providers">
+          <h2>Où le regarder</h2>
+          @for (group of offers(); track group.label) {
+            <h3>{{ group.label }}</h3>
+            <ul>
+              @for (p of group.items; track p.id) {
+                <li>
+                  @if (m.providers.link) {
+                    <a class="provider" [href]="m.providers.link" target="_blank" rel="noopener">
                       @if (p.logoPath) {
                         <img
                           [src]="logo(p.logoPath)"
-                          [alt]="p.name"
-                          width="40"
-                          height="40"
+                          alt=""
+                          width="32"
+                          height="32"
                           loading="lazy"
                         />
-                      } @else {
-                        <span>{{ p.name }}</span>
                       }
-                    </li>
+                      {{ p.name }}
+                    </a>
+                  } @else {
+                    <span class="provider">{{ p.name }}</span>
                   }
-                </ul>
+                </li>
               }
-            }
-            @if (m.providers.link) {
-              <a class="providers__link" [href]="m.providers.link" target="_blank" rel="noopener">
-                Toutes les offres sur JustWatch <app-icon name="external" [size]="16" />
-              </a>
-            }
-          </section>
-        }
+            </ul>
+          }
+          @if (!offers().length) {
+            <p class="providers__note">Aucune disponibilité connue en France.</p>
+          } @else if (!m.providers.flatrate.length) {
+            <p class="providers__note">Aucune offre par abonnement connue en France.</p>
+          }
+          @if (offers().length && m.providers.link) {
+            <a class="providers__link" [href]="m.providers.link" target="_blank" rel="noopener">
+              Prix et liens vers les offres <app-icon name="external" [size]="16" />
+            </a>
+          }
+        </section>
         <dl class="details">
           @for (row of details(); track row[0]) {
             <div>
@@ -142,6 +147,9 @@
             </div>
           }
         </dl>
+        @if (m.budget || m.revenue) {
+          <p class="providers__note">Montants en dollars américains, arrondis, d’après TMDB.</p>
+        }
         @if (m.imdbId || m.homepage) {
           <p class="links">
             @if (m.imdbId) {

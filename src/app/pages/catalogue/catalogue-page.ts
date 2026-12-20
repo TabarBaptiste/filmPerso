@@ -11,6 +11,8 @@ import { plural } from '../../core/format';
 import { GenreStore } from '../../core/genre.store';
 import { MOVIE_LISTS, type MovieQuery } from '../../core/models';
 import { moviesResource } from '../../core/movies-api';
+import { stillToCome } from '../../core/upcoming';
+import type { CardDetail } from '../../shared/movie-card';
 import { MovieGrid } from '../../shared/movie-grid';
 import { Pagination } from '../../shared/pagination';
 import { StateMessage } from '../../shared/state-message';
@@ -56,12 +58,19 @@ export default class CataloguePage {
     this.resource.hasValue() ? this.resource.value() : null,
   );
 
+  protected readonly movies = computed(() =>
+    stillToCome(this.query().list, this.result()?.results ?? []),
+  );
+  protected readonly cardDetail = computed((): CardDetail => {
+    const { list } = this.query();
+    if (list === 'upcoming') return 'date';
+    return list === 'top_rated' ? 'votes' : 'year';
+  });
+
   protected readonly heading = computed(() => {
     const q = this.query();
     const genre = q.genre ? this.genreStore.name(q.genre) : null;
-    return [LIST_LABELS[q.list], genre ? genre.toLowerCase() : null, q.year ? `de ${q.year}` : null]
-      .filter(Boolean)
-      .join(' · ');
+    return [LIST_LABELS[q.list], genre, q.year ? `de ${q.year}` : null].filter(Boolean).join(' · ');
   });
 
   protected readonly summary = computed(() => {

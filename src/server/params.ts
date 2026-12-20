@@ -85,7 +85,9 @@ export function toDiscoverParams(
       return {
         ...params,
         sort_by: 'vote_average.desc',
-        'vote_count.gte': query.year ? 150 : 1000,
+        // Seuil élevé : une moyenne sur quelques centaines de votes ne vaut pas un classement.
+        'vote_count.gte': query.year ? 500 : 3000,
+        'primary_release_date.lte': isoDate(now),
         primary_release_year: query.year ?? undefined,
       };
     case 'now_playing':

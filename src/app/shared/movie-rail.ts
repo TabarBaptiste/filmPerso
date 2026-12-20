@@ -10,7 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import type { MovieSummary } from '../core/models';
 import { Icon } from './icon';
-import { MovieCard } from './movie-card';
+import { MovieCard, type CardDetail } from './movie-card';
 
 /** Rangée de films défilant horizontalement (souris, clavier, tactile). */
 @Component({
@@ -73,7 +73,7 @@ export class MovieRail {
   readonly movies = input<MovieSummary[]>([]);
   readonly loading = input(false);
   readonly error = input(false);
-  readonly show = input<'year' | 'date'>('year');
+  readonly show = input<CardDetail>('year');
   readonly link = input<{ commands: string[]; queryParams?: Record<string, string> } | null>(null);
   readonly retry = output<void>();
 

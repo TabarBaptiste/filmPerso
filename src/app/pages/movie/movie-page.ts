@@ -22,7 +22,9 @@ import {
   formatUsd,
   languageName,
   plural,
+  todayInParis,
 } from '../../core/format';
+import type { Video } from '../../core/models';
 import { movieResource } from '../../core/movies-api';
 import { tmdbImageUrl } from '../../core/tmdb-image';
 import { Icon } from '../../shared/icon';
@@ -36,7 +38,15 @@ export function certificationLabel(cert: string | null): string | null {
   if (!cert) return null;
   if (/^\d+$/.test(cert)) return `Interdit aux moins de ${cert} ans`;
   if (cert === 'U' || cert === 'TP') return 'Tous publics';
+  if (cert === 'NR') return 'Non classé';
   return cert;
+}
+
+/** Langue de la bande-annonce, annoncée avant la lecture. */
+export function trailerLabel(trailer: Video | null): string {
+  if (!trailer?.language) return 'Bande-annonce';
+  if (/vost/i.test(trailer.name)) return 'Bande-annonce (VOSTFR)';
+  return `Bande-annonce en ${languageName(trailer.language).toLowerCase()}`;
 }
 
 @Component({
@@ -89,7 +99,10 @@ export default class MoviePage {
     if (!m) return [];
     const rows: [string, string | null][] = [
       ['Titre original', m.originalTitle !== m.title ? m.originalTitle : null],
-      ['Sortie', formatDate(m.releaseDate)],
+      m.franceReleaseDate
+        ? ['Sortie en France', formatDate(m.franceReleaseDate)]
+        : ['Sortie (hors salles françaises)', formatDate(m.releaseDate)],
+      ['Ressortie en salle', formatDate(m.reReleaseDate)],
       ['Langue originale', languageName(m.originalLanguage)],
       ['Pays', m.countries.map(countryName).join(', ') || null],
       ['Budget', formatUsd(m.budget)],
@@ -103,10 +116,22 @@ export default class MoviePage {
     return m?.rating != null ? formatRating(m.rating) : null;
   });
   protected readonly votes = computed(() => plural(this.movie()?.voteCount ?? 0, 'vote'));
-  protected readonly hasProviders = computed(() => {
-    const p = this.movie()?.providers;
-    return !!p && p.flatrate.length + p.rent.length + p.buy.length > 0;
+  protected readonly unreleased = computed(() => {
+    const m = this.movie();
+    const date = m?.franceReleaseDate ?? m?.releaseDate;
+    return !!date && date > todayInParis();
   });
+  protected readonly offers = computed(() => {
+    const p = this.movie()?.providers;
+    if (!p) return [];
+    return [
+      { label: 'Abonnement', items: p.flatrate },
+      { label: 'Gratuit', items: p.free },
+      { label: 'Location', items: p.rent },
+      { label: 'Achat', items: p.buy },
+    ].filter((group) => group.items.length);
+  });
+  protected readonly trailerLabel = computed(() => trailerLabel(this.movie()?.trailer ?? null));
 
   protected readonly trailerOpen = signal(false);
   protected readonly trailerUrl = computed(() => {

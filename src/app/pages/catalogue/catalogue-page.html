@@ -76,11 +76,7 @@
       (action)="reset()"
     />
   } @else {
-    <app-movie-grid
-      [movies]="result()?.results ?? []"
-      [loading]="resource.isLoading()"
-      [show]="query().list === 'upcoming' ? 'date' : 'year'"
-    />
+    <app-movie-grid [movies]="movies()" [loading]="resource.isLoading()" [show]="cardDetail()" />
     @if (result(); as r) {
       <app-pagination [page]="r.page" [totalPages]="r.totalPages" />
     }

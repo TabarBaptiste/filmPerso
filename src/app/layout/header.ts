@@ -33,8 +33,8 @@ import { Icon } from '../shared/icon';
           enterkeyhint="search"
         />
       </form>
-      <a class="icon-button search-link" routerLink="/recherche" aria-label="Rechercher un film">
-        <app-icon name="search" />
+      <a class="search-link" routerLink="/recherche">
+        <app-icon name="search" [size]="18" /> Rechercher
       </a>
     </header>
   `,

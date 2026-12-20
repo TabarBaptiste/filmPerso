@@ -25,6 +25,8 @@ export interface MovieSummary {
   rating: number | null;
   voteCount: number;
   genreIds: number[];
+  /** Vrai quand la séance annoncée est la ressortie d'un film déjà sorti en France. */
+  reRelease?: boolean;
 }
 
 export interface Genre {
@@ -47,6 +49,8 @@ export interface Video {
   name: string;
   site: 'YouTube' | 'Vimeo' | string;
   type: string;
+  /** Code de langue (« fr », « en »), null si TMDB ne le précise pas. */
+  language: string | null;
 }
 
 export interface WatchProvider {
@@ -58,6 +62,8 @@ export interface WatchProvider {
 export interface WatchProviders {
   link: string | null;
   flatrate: WatchProvider[];
+  /** Offres gratuites, avec ou sans publicité. */
+  free: WatchProvider[];
   rent: WatchProvider[];
   buy: WatchProvider[];
 }
@@ -71,6 +77,10 @@ export interface MovieDetail extends MovieSummary {
   budget: number | null;
   revenue: number | null;
   certification: string | null;
+  /** Première sortie en salle en France, null si TMDB n'en connaît pas. */
+  franceReleaseDate: string | null;
+  /** Ressortie en salle en cours ou annoncée. */
+  reReleaseDate: string | null;
   countries: string[];
   homepage: string | null;
   imdbId: string | null;

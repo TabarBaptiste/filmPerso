@@ -20,6 +20,13 @@ export interface TmdbMovie {
   genre_ids?: number[];
 }
 
+export interface TmdbReleaseDates {
+  results: {
+    iso_3166_1: string;
+    release_dates: { certification: string; type: number; release_date?: string }[];
+  }[];
+}
+
 export interface TmdbPerson {
   id: number;
   name: string;
@@ -51,9 +58,7 @@ export interface TmdbMovieDetail extends TmdbMovie {
       iso_639_1: string;
     }[];
   };
-  release_dates?: {
-    results: { iso_3166_1: string; release_dates: { certification: string; type: number }[] }[];
-  };
+  release_dates?: TmdbReleaseDates;
   recommendations?: TmdbPage<TmdbMovie>;
   'watch/providers'?: {
     results: Record<
@@ -61,6 +66,8 @@ export interface TmdbMovieDetail extends TmdbMovie {
       {
         link?: string;
         flatrate?: TmdbProvider[];
+        free?: TmdbProvider[];
+        ads?: TmdbProvider[];
         rent?: TmdbProvider[];
         buy?: TmdbProvider[];
       }

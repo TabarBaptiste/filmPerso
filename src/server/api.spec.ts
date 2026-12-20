@@ -44,6 +44,30 @@ describe('API /api', () => {
     expect(api.calls[0].searchParams.has('api_key')).toBe(false);
   });
 
+  it('trie les films à venir par date française et écarte les films déjà sortis', async () => {
+    const fr = (date: string) => ({
+      results: [
+        {
+          iso_3166_1: 'FR',
+          release_dates: [{ certification: '', type: 3, release_date: `${date}T00:00:00.000Z` }],
+        },
+      ],
+    });
+    const dates: Record<string, string> = { 1: '2999-03-01', 2: '2000-01-01', 3: '2999-01-01' };
+    const api = await startApi((url) => {
+      const id = /movie\/(\d+)\/release_dates/.exec(url.pathname)?.[1];
+      return id
+        ? json(fr(dates[id]))
+        : json(tmdbPage([tmdbMovie({ id: 1 }), tmdbMovie({ id: 2 }), tmdbMovie({ id: 3 })]));
+    });
+    const body = await (await fetch(`${api.base}/movies?list=upcoming`)).json();
+    await api.close();
+
+    expect(body.totalResults).toBe(2);
+    expect(body.results.map((m: { id: number }) => m.id)).toEqual([3, 1]);
+    expect(body.results[0]).toMatchObject({ releaseDate: '2999-01-01', rating: null });
+  });
+
   it('renvoie la fiche complète d’un film', async () => {
     const api = await startApi(() => json(tmdbDetail()));
     const res = await fetch(`${api.base}/movies/550`);

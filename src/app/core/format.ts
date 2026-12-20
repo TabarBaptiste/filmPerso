@@ -75,3 +75,15 @@ export function excerpt(text: string, max: number): string {
   const end = cut.lastIndexOf(' ');
   return `${(end > 0 ? cut.slice(0, end) : clean.slice(0, max)).replace(/[\s,;:.–-]+$/, '')}…`;
 }
+
+const parisDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
+
+/** Date du jour en France, au format AAAA-MM-JJ. */
+export const todayInParis = (now = new Date()): string => parisDay.format(now);
+
+/** Ajoute (ou retire) des jours à une date AAAA-MM-JJ. */
+export const addDays = (iso: string, days: number): string =>
+  new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+export const formatCount = (n: number): string =>
+  new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumSignificantDigits: 2 }).format(n);

@@ -13,7 +13,7 @@
       />
     }
     <div class="hero__content">
-      <p class="hero__kicker">Le plus regardé cette semaine</p>
+      <p class="hero__kicker">Le plus populaire cette semaine</p>
       <h1 class="hero__title" id="hero-title">{{ movie.title }}</h1>
       <p class="hero__meta">{{ featuredMeta() }}</p>
       @if (featuredOverview(); as overview) {
@@ -93,7 +93,7 @@
   }
 
   @defer (on viewport; hydrate on viewport) {
-    <app-list-rail list="top_rated" heading="Les mieux notés" />
+    <app-list-rail list="top_rated" heading="Les mieux notés" show="votes" />
   } @placeholder {
     <div class="rail-placeholder"></div>
   }
