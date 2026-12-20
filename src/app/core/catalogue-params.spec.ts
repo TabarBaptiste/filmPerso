@@ -1,4 +1,4 @@
-import { parseCatalogueParams, toCatalogueParams } from './catalogue-params';
+import { ignoredParams, parseCatalogueParams, toCatalogueParams } from './catalogue-params';
 
 const now = new Date('2026-12-20T12:00:00Z');
 
@@ -42,5 +42,19 @@ describe('paramètres du catalogue', () => {
       annee: null,
       page: '3',
     });
+  });
+});
+
+describe('ignoredParams', () => {
+  const explain = (params: Parameters<typeof parseCatalogueParams>[0]) =>
+    ignoredParams(params, parseCatalogueParams(params));
+
+  it('ne signale rien pour des paramètres valides', () => {
+    expect(explain({ liste: 'populaires', annee: '1999', page: '2' })).toEqual([]);
+  });
+
+  it('signale chaque filtre écarté', () => {
+    expect(explain({ liste: 'x', genre: 'abc', annee: '9999', page: '999' })).toHaveLength(4);
+    expect(explain({ liste: 'a-venir', annee: '2000' })[0]).toContain('ne s’applique pas');
   });
 });

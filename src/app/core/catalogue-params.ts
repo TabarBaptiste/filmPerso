@@ -1,5 +1,8 @@
 import type { MovieList, MovieQuery } from './models';
 
+/** Année du premier film référencé. */
+export const FIRST_FILM_YEAR = 1874;
+
 /** Correspondance entre les listes et leur nom dans l'URL. */
 export const LIST_SLUGS: Record<MovieList, string> = {
   popular: 'populaires',
@@ -42,7 +45,7 @@ export function parseCatalogueParams(
 ): Required<MovieQuery> {
   const list = (params.liste && SLUG_TO_LIST[params.liste]) || 'popular';
   const year = LISTS_WITH_YEAR.includes(list)
-    ? toInt(params.annee, 1874, now.getFullYear() + 5)
+    ? toInt(params.annee, FIRST_FILM_YEAR, now.getFullYear() + 5)
     : null;
   return {
     list,
@@ -50,6 +53,27 @@ export function parseCatalogueParams(
     year,
     page: toInt(params.page, 1, 500) ?? 1,
   };
+}
+
+/**
+ * Explique les paramètres d'URL écartés, pour ne jamais ignorer un filtre en silence.
+ * `query` est le résultat de `parseCatalogueParams` sur les mêmes paramètres.
+ */
+export function ignoredParams(params: CatalogueParams, query: Required<MovieQuery>): string[] {
+  const messages: string[] = [];
+  if (params.liste && !SLUG_TO_LIST[params.liste]) messages.push('Liste inconnue ignorée.');
+  if (params.genre && !query.genre) messages.push('Genre inconnu ignoré.');
+  if (params.annee && !query.year) {
+    messages.push(
+      LISTS_WITH_YEAR.includes(query.list)
+        ? 'Année invalide ignorée.'
+        : 'L’année ne s’applique pas à cette liste, elle a été retirée.',
+    );
+  }
+  if (params.page && Number(params.page) !== query.page) {
+    messages.push('Cette page n’existe pas.');
+  }
+  return messages;
 }
 
 /** Paramètres d'URL pour une requête ; les valeurs par défaut sont omises. */

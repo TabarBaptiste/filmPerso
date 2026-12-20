@@ -1,3 +1,7 @@
+@if (overview()) {
+  <app-featured-hero [titleLevel]="2" />
+}
+
 <div class="page">
   <header class="page__head">
     <h1 class="page__title">Films</h1>
@@ -17,7 +21,7 @@
           [queryParams]="{
             liste: item.slug,
             genre: query().genre,
-            annee: query().year,
+            annee: item.hasYear ? query().year : null,
             page: null,
           }"
           [class.is-active]="query().list === item.list"
@@ -38,28 +42,51 @@
         </select>
       </label>
 
-      <label class="field" [class.is-disabled]="!yearEnabled()">
-        <span>Année</span>
+      <form
+        class="field"
+        novalidate
+        [class.is-disabled]="!yearEnabled()"
+        (submit)="$event.preventDefault(); setYear(annee)"
+      >
+        <label for="annee">Année</label>
         <input
+          #annee
+          id="annee"
           type="number"
           inputmode="numeric"
-          min="1874"
-          [max]="currentYear + 5"
+          [min]="minYear"
+          [max]="maxYear"
           placeholder="Toutes"
           [value]="query().year ?? ''"
           [disabled]="!yearEnabled()"
-          [attr.aria-describedby]="yearEnabled() ? null : 'year-hint'"
-          (change)="setYear($any($event.target).value)"
+          [attr.aria-invalid]="yearError() ? true : null"
+          aria-describedby="annee-aide"
+          (change)="setYear(annee)"
         />
-      </label>
-      @if (!yearEnabled()) {
-        <p class="field__hint" id="year-hint">L’année ne s’applique pas aux sorties en salle.</p>
-      }
-      @if (query().genre || query().year) {
-        <button type="button" class="link-button" (click)="reset()">Effacer les filtres</button>
+        <small
+          id="annee-aide"
+          class="field__hint"
+          [class.is-error]="yearError()"
+          aria-live="polite"
+        >
+          @if (!yearEnabled()) {
+            Sans effet sur les sorties en salle.
+          } @else {
+            {{ yearError() || 'De ' + minYear + ' à ' + maxYear }}
+          }
+        </small>
+      </form>
+      @if ((query().genre || query().year) && movies().length) {
+        <button type="button" class="link-button filters__reset" (click)="reset()">
+          Effacer les filtres
+        </button>
       }
     </div>
   </div>
+
+  @if (notice()) {
+    <p class="filters__notice" role="status">{{ notice() }}</p>
+  }
 
   @if (resource.error()) {
     <app-state-message
@@ -72,7 +99,7 @@
     <app-state-message
       title="Aucun film ne correspond à ces filtres."
       detail="Essayez un autre genre ou une autre année."
-      actionLabel="Effacer les filtres"
+      [actionLabel]="query().genre || query().year ? 'Effacer les filtres' : null"
       (action)="reset()"
     />
   } @else {
