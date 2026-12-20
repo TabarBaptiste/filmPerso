@@ -1,0 +1,100 @@
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Ma liste</h1>
+    <p class="page__lead">Gardée dans ce navigateur, sans compte.</p>
+  </header>
+
+  @if (store.count() === 0) {
+    <div class="empty">
+      <p class="empty__title">Votre liste est vide.</p>
+      <p>
+        Ajoutez des films depuis le catalogue avec le bouton
+        <app-icon name="bookmark" [size]="18" />, ils apparaîtront ici.
+      </p>
+      <a class="button button--primary" routerLink="/films">Parcourir les films</a>
+    </div>
+  } @else {
+    <div class="toolbar">
+      <nav class="segmented" aria-label="Filtrer la liste">
+        <a
+          [routerLink]="[]"
+          [queryParams]="{ vue: null }"
+          queryParamsHandling="merge"
+          [class.is-active]="!showSeen()"
+          [attr.aria-current]="!showSeen() ? 'page' : null"
+        >
+          À voir <span class="segmented__count">{{ store.toWatchCount() }}</span>
+        </a>
+        <a
+          [routerLink]="[]"
+          [queryParams]="{ vue: 'vus' }"
+          queryParamsHandling="merge"
+          [class.is-active]="showSeen()"
+          [attr.aria-current]="showSeen() ? 'page' : null"
+        >
+          Vus <span class="segmented__count">{{ seenCount() }}</span>
+        </a>
+      </nav>
+      <label class="field field--inline">
+        <span>Trier par</span>
+        <select (change)="setSort($any($event.target).value)">
+          @for (s of sorts; track s.value) {
+            <option [value]="s.value" [selected]="s.value === sort()">{{ s.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (items().length === 0) {
+      <p class="empty__title">
+        {{
+          showSeen()
+            ? 'Aucun film marqué comme vu pour l’instant.'
+            : 'Vous avez vu tous les films de votre liste.'
+        }}
+      </p>
+    } @else {
+      <ul class="list">
+        @for (item of items(); track item.id) {
+          <li class="row">
+            <a
+              class="row__poster"
+              [routerLink]="['/film', item.id]"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <app-poster [path]="item.posterPath" [title]="item.title" sizes="96px" />
+            </a>
+            <div class="row__text">
+              <a class="row__title" [routerLink]="['/film', item.id]">{{ item.title }}</a>
+              <span class="row__meta">
+                {{ item.year ?? 'Date inconnue' }}
+                @if (item.rating !== null) {
+                  · ★ {{ rating(item.rating) }}
+                }
+              </span>
+            </div>
+            <div class="row__actions">
+              <button
+                type="button"
+                class="button button--small"
+                (click)="markSeen(item, !item.seen)"
+              >
+                <app-icon [name]="item.seen ? 'undo' : 'check'" [size]="16" />
+                {{ item.seen ? 'Remettre à voir' : 'Marquer comme vu' }}
+              </button>
+              <button
+                type="button"
+                class="icon-button"
+                [attr.aria-label]="'Retirer ' + item.title + ' de ma liste'"
+                (click)="remove(item)"
+              >
+                <app-icon name="close" [size]="18" />
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

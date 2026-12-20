@@ -1,0 +1,88 @@
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Films</h1>
+    <p class="page__lead" aria-live="polite">
+      {{ heading() }}
+      @if (summary()) {
+        <span> · {{ summary() }}</span>
+      }
+    </p>
+  </header>
+
+  <div class="filters">
+    <nav class="segmented" aria-label="Listes">
+      @for (item of lists; track item.list) {
+        <a
+          [routerLink]="[]"
+          [queryParams]="{
+            liste: item.slug,
+            genre: query().genre,
+            annee: query().year,
+            page: null,
+          }"
+          [class.is-active]="query().list === item.list"
+          [attr.aria-current]="query().list === item.list ? 'page' : null"
+          >{{ item.label }}</a
+        >
+      }
+    </nav>
+
+    <div class="filters__fields">
+      <label class="field">
+        <span>Genre</span>
+        <select [value]="query().genre ?? ''" (change)="setGenre($any($event.target).value)">
+          <option value="">Tous les genres</option>
+          @for (g of genreStore.genres(); track g.id) {
+            <option [value]="g.id" [selected]="g.id === query().genre">{{ g.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field" [class.is-disabled]="!yearEnabled()">
+        <span>Année</span>
+        <input
+          type="number"
+          inputmode="numeric"
+          min="1874"
+          [max]="currentYear + 5"
+          placeholder="Toutes"
+          [value]="query().year ?? ''"
+          [disabled]="!yearEnabled()"
+          [attr.aria-describedby]="yearEnabled() ? null : 'year-hint'"
+          (change)="setYear($any($event.target).value)"
+        />
+      </label>
+      @if (!yearEnabled()) {
+        <p class="field__hint" id="year-hint">L’année ne s’applique pas aux sorties en salle.</p>
+      }
+      @if (query().genre || query().year) {
+        <button type="button" class="link-button" (click)="reset()">Effacer les filtres</button>
+      }
+    </div>
+  </div>
+
+  @if (resource.error()) {
+    <app-state-message
+      title="Les films n’ont pas pu être chargés."
+      detail="Vérifiez votre connexion puis réessayez."
+      actionLabel="Réessayer"
+      (action)="resource.reload()"
+    />
+  } @else if (result()?.results?.length === 0) {
+    <app-state-message
+      title="Aucun film ne correspond à ces filtres."
+      detail="Essayez un autre genre ou une autre année."
+      actionLabel="Effacer les filtres"
+      (action)="reset()"
+    />
+  } @else {
+    <app-movie-grid
+      [movies]="result()?.results ?? []"
+      [loading]="resource.isLoading()"
+      [show]="query().list === 'upcoming' ? 'date' : 'year'"
+    />
+    @if (result(); as r) {
+      <app-pagination [page]="r.page" [totalPages]="r.totalPages" />
+    }
+  }
+</div>

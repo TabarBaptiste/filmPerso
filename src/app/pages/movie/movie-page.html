@@ -1,0 +1,244 @@
+@if (movie(); as m) {
+  <article class="movie">
+    <header class="movie__hero">
+      @if (m.backdropPath) {
+        <img
+          class="movie__backdrop"
+          [ngSrc]="m.backdropPath"
+          [loaderParams]="{ kind: 'backdrop' }"
+          sizes="100vw"
+          priority
+          fill
+          alt=""
+        />
+      }
+      <div class="movie__intro">
+        <app-poster
+          class="movie__poster"
+          [path]="m.posterPath"
+          [title]="m.title"
+          sizes="(min-width: 960px) 300px, 40vw"
+          [priority]="true"
+          [alt]="true"
+        />
+        <div class="movie__heading">
+          <h1 class="movie__title">{{ m.title }}</h1>
+          @if (m.tagline) {
+            <p class="movie__tagline">{{ m.tagline }}</p>
+          }
+          <p class="movie__facts">
+            @for (fact of facts(); track fact; let last = $last) {
+              <span>{{ fact }}</span>
+              @if (!last) {
+                <span aria-hidden="true"> · </span>
+              }
+            }
+          </p>
+          @if (m.genres.length) {
+            <ul class="movie__genres" aria-label="Genres">
+              @for (g of m.genres; track g.id) {
+                <li>
+                  <a class="chip" [routerLink]="['/films']" [queryParams]="{ genre: g.id }">{{
+                    g.name
+                  }}</a>
+                </li>
+              }
+            </ul>
+          }
+          <div class="movie__actions">
+            @if (m.trailer) {
+              <button type="button" class="button button--primary" (click)="openTrailer()">
+                <app-icon name="play" [size]="18" /> Bande-annonce
+              </button>
+            }
+            <app-watchlist-button [movie]="m" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="movie__body">
+      <section class="movie__main" aria-label="Présentation">
+        <div class="score">
+          @if (rating(); as r) {
+            <p class="score__value">
+              <span>{{ r }}</span
+              ><small>/10</small>
+            </p>
+            <p class="score__label">Note moyenne TMDB, {{ votes() }}</p>
+          } @else {
+            <p class="score__label">Pas encore assez de votes pour une note.</p>
+          }
+        </div>
+        <div class="synopsis">
+          <h2>Synopsis</h2>
+          <p>{{ m.overview || 'Aucun résumé disponible en français pour ce film.' }}</p>
+        </div>
+        @if (m.directors.length || m.writers.length) {
+          <dl class="credits">
+            @if (m.directors.length) {
+              <div>
+                <dt>Réalisation</dt>
+                <dd>{{ names(m.directors) }}</dd>
+              </div>
+            }
+            @if (m.writers.length) {
+              <div>
+                <dt>Scénario</dt>
+                <dd>{{ names(m.writers) }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      </section>
+
+      <aside class="movie__side" aria-label="Informations">
+        @if (hasProviders()) {
+          <section class="providers">
+            <h2>Où le regarder</h2>
+            @for (
+              group of [
+                { label: 'Abonnement', items: m.providers.flatrate },
+                { label: 'Location', items: m.providers.rent },
+                { label: 'Achat', items: m.providers.buy },
+              ];
+              track group.label
+            ) {
+              @if (group.items.length) {
+                <h3>{{ group.label }}</h3>
+                <ul>
+                  @for (p of group.items; track p.id) {
+                    <li [title]="p.name">
+                      @if (p.logoPath) {
+                        <img
+                          [src]="logo(p.logoPath)"
+                          [alt]="p.name"
+                          width="40"
+                          height="40"
+                          loading="lazy"
+                        />
+                      } @else {
+                        <span>{{ p.name }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            }
+            @if (m.providers.link) {
+              <a class="providers__link" [href]="m.providers.link" target="_blank" rel="noopener">
+                Toutes les offres sur JustWatch <app-icon name="external" [size]="16" />
+              </a>
+            }
+          </section>
+        }
+        <dl class="details">
+          @for (row of details(); track row[0]) {
+            <div>
+              <dt>{{ row[0] }}</dt>
+              <dd>{{ row[1] }}</dd>
+            </div>
+          }
+        </dl>
+        @if (m.imdbId || m.homepage) {
+          <p class="links">
+            @if (m.imdbId) {
+              <a [href]="'https://www.imdb.com/title/' + m.imdbId" target="_blank" rel="noopener"
+                >IMDb <app-icon name="external" [size]="16"
+              /></a>
+            }
+            @if (m.homepage) {
+              <a [href]="m.homepage" target="_blank" rel="noopener"
+                >Site officiel <app-icon name="external" [size]="16"
+              /></a>
+            }
+          </p>
+        }
+      </aside>
+    </div>
+
+    @if (m.cast.length) {
+      <section class="cast" aria-labelledby="cast-title">
+        <h2 id="cast-title">Distribution</h2>
+        <ul class="cast__list">
+          @for (person of m.cast; track person.id) {
+            <li class="person">
+              @if (person.profilePath) {
+                <img
+                  [ngSrc]="person.profilePath"
+                  [loaderParams]="{ kind: 'profile' }"
+                  width="120"
+                  height="180"
+                  alt=""
+                />
+              } @else {
+                <span class="person__initials" aria-hidden="true">{{ person.name.charAt(0) }}</span>
+              }
+              <span class="person__name">{{ person.name }}</span>
+              @if (person.character) {
+                <span class="person__role">{{ person.character }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (m.recommendations.length) {
+      @defer (on viewport; hydrate on viewport) {
+        <app-movie-rail
+          class="movie__recos"
+          heading="Dans la même veine"
+          [movies]="m.recommendations"
+        />
+      } @placeholder {
+        <div style="height: 22rem"></div>
+      }
+    }
+
+    <dialog #trailerDialog class="trailer" aria-label="Bande-annonce" (close)="onDialogClose()">
+      <button
+        type="button"
+        class="icon-button trailer__close"
+        aria-label="Fermer la bande-annonce"
+        (click)="closeTrailer()"
+      >
+        <app-icon name="close" />
+      </button>
+      @if (trailerOpen() && trailerUrl(); as url) {
+        <iframe
+          [src]="url"
+          [title]="'Bande-annonce de ' + m.title"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+        ></iframe>
+      }
+    </dialog>
+  </article>
+} @else if (notFound()) {
+  <div class="page">
+    <app-state-message
+      title="Ce film est introuvable."
+      detail="Le lien est peut-être incomplet ou le film a été retiré de TMDB."
+    >
+      <a class="button" routerLink="/films">Parcourir les films</a>
+    </app-state-message>
+  </div>
+} @else if (resource.error()) {
+  <div class="page">
+    <app-state-message
+      title="La fiche n’a pas pu être chargée."
+      detail="Vérifiez votre connexion puis réessayez."
+      actionLabel="Réessayer"
+      (action)="resource.reload()"
+    />
+  </div>
+} @else {
+  <div class="movie__loading" aria-busy="true" aria-label="Chargement de la fiche">
+    <div class="skeleton skeleton--poster" style="width: min(18rem, 40vw)"></div>
+    <div style="flex: 1; display: grid; gap: 1rem; align-content: end">
+      <div class="skeleton skeleton--title"></div>
+      <div class="skeleton skeleton--line" style="width: 16rem"></div>
+    </div>
+  </div>
+}
