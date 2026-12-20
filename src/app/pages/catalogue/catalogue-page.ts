@@ -26,7 +26,7 @@ import { MOVIE_LISTS, type MovieList, type MovieQuery } from '../../core/models'
 import { moviesResource } from '../../core/movies-api';
 import { stillToCome } from '../../core/upcoming';
 import type { CardDetail } from '../../shared/movie-card';
-import { ListRail } from '../../shared/list-rail';
+import { FeaturedHero } from '../../shared/featured-hero';
 import { MovieGrid } from '../../shared/movie-grid';
 import { Pagination } from '../../shared/pagination';
 import { StateMessage } from '../../shared/state-message';
@@ -37,7 +37,7 @@ import { StateMessage } from '../../shared/state-message';
  */
 @Component({
   selector: 'app-catalogue-page',
-  imports: [RouterLink, ListRail, MovieGrid, Pagination, StateMessage],
+  imports: [RouterLink, FeaturedHero, MovieGrid, Pagination, StateMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalogue-page.html',
   styleUrl: './catalogue-page.css',
@@ -68,7 +68,7 @@ export default class CataloguePage {
       page: this.page(),
     }),
   );
-  /** Sans aucun choix dans l'adresse, les rangées d'affiches passent avant les filtres. */
+  /** Sans aucun choix dans l'adresse, les films populaires de la semaine ouvrent la page. */
   protected readonly overview = computed(
     () => !this.liste() && !this.genre() && !this.annee() && !this.page(),
   );

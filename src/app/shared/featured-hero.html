@@ -1,0 +1,71 @@
+<section class="hero" aria-labelledby="hero-title">
+  @if (featured(); as movie) {
+    @for (pick of picks(); track pick.id; let i = $index) {
+      <img
+        class="hero__backdrop"
+        [class.is-visible]="i === selectedIndex()"
+        [ngSrc]="pick.backdropPath!"
+        [loaderParams]="{ kind: 'backdrop' }"
+        [priority]="i === 0"
+        sizes="100vw"
+        alt=""
+        fill
+      />
+    }
+    <div class="hero__content">
+      <p class="hero__kicker">Le plus populaire cette semaine</p>
+      @if (titleLevel() === 1) {
+        <h1 class="hero__title" id="hero-title">{{ movie.title }}</h1>
+      } @else {
+        <h2 class="hero__title" id="hero-title">{{ movie.title }}</h2>
+      }
+      <p class="hero__meta">{{ featuredMeta() }}</p>
+      @if (featuredOverview(); as overview) {
+        <p class="hero__overview">{{ overview }}</p>
+      }
+      <div class="hero__actions">
+        <a class="button button--primary" [routerLink]="['/film', movie.id]">
+          Voir la fiche <app-icon name="arrow-right" [size]="18" />
+        </a>
+        <app-watchlist-button [movie]="movie" />
+      </div>
+    </div>
+
+    <div class="hero__picker" role="group" aria-label="Autres films de la semaine">
+      @for (pick of picks(); track pick.id; let i = $index) {
+        <button
+          type="button"
+          class="pick"
+          [class.is-selected]="i === selectedIndex()"
+          [attr.aria-pressed]="i === selectedIndex()"
+          [attr.title]="pick.title"
+          (click)="select(i)"
+        >
+          <img
+            [ngSrc]="pick.backdropPath!"
+            [loaderParams]="{ kind: 'backdrop' }"
+            width="160"
+            height="90"
+            alt=""
+          />
+          <span>{{ pick.title }}</span>
+        </button>
+      }
+    </div>
+  } @else if (trending.error()) {
+    <div class="hero__content">
+      <app-state-message
+        title="Les films de la semaine n'ont pas pu être chargés."
+        detail="Le service de données ne répond pas. Les autres rubriques restent accessibles."
+        actionLabel="Réessayer"
+        (action)="trending.reload()"
+      />
+    </div>
+  } @else {
+    <div class="hero__content" aria-hidden="true">
+      <div class="skeleton skeleton--line" style="width: 12rem"></div>
+      <div class="skeleton skeleton--title"></div>
+      <div class="skeleton skeleton--line" style="width: 18rem"></div>
+    </div>
+  }
+</section>
