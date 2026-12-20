@@ -3,8 +3,8 @@
   display: grid;
   align-items: end;
   min-height: min(84svh, 46rem);
-  margin-top: calc(var(--header-h) * -1);
-  padding: calc(var(--header-h) + 4rem) var(--gutter) 2.5rem;
+  padding: 4rem var(--gutter) 2.5rem;
+  background: var(--surface);
   overflow: hidden;
   isolation: isolate;
 }
@@ -53,7 +53,7 @@
   max-width: 34rem;
   color: var(--ink-2);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -132,15 +132,23 @@
 @media (max-width: 960px) {
   .hero {
     min-height: auto;
-    padding-top: calc(var(--header-h) + 12rem);
+    padding-top: 12rem;
   }
   .hero__picker {
     position: static;
     grid-auto-flow: column;
     grid-auto-columns: 13rem;
     width: auto;
-    margin-top: 2rem;
+    margin: 2rem calc(var(--gutter) * -1) 0;
+    padding-inline: var(--gutter) 3rem;
     overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
+    /* Le fondu à droite indique que la rangée continue. */
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+  .pick {
+    scroll-snap-align: start;
   }
 }

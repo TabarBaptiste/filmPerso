@@ -66,3 +66,12 @@ export function countryName(code: string): string {
 export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
   return `${new Intl.NumberFormat('fr-FR').format(count)} ${count > 1 ? pluralForm : singular}`;
 }
+
+/** Raccourcit un texte à `max` caractères environ, sans couper un mot. */
+export function excerpt(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max + 1);
+  const end = cut.lastIndexOf(' ');
+  return `${(end > 0 ? cut.slice(0, end) : clean.slice(0, max)).replace(/[\s,;:.–-]+$/, '')}…`;
+}
